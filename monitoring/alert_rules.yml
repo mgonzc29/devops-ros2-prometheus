@@ -1,2 +1,12 @@
 # TODO 5: implementar las cinco reglas descritas en el README.
-groups: []
+groups:
+  - name: test
+    rules:
+      - alert: TestHighCpuUsage
+        expr: 100 * (1 - avg by (instance) (rate(node_cpu_seconds_total{mode="idle"}[1m]))) > 80
+        for: 30s
+        labels:
+          severity: warning
+        annotations:
+          summary: "CPU alta en {{ $labels.instance }}"
+          description: "Uso de CPU por encima del 80 % durante más de 30 s (actual: {{ printf \"%.1f\" $value }} %)."

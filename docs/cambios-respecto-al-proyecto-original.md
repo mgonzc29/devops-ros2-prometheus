@@ -38,12 +38,13 @@ Host Ubuntu 26.04
 │   ├── robot_controller   --> /robot/status
 │   └── robot_monitor      --> HTTP /metrics en 127.0.0.1:8000
 ├── contenedor Prometheus  --> raspa 127.0.0.1:8000 y 127.0.0.1:9100, escucha 127.0.0.1:9090
+├── contenedor Alertmanager --> recibe alertas de Prometheus en 127.0.0.1:9093
 ├── contenedor node_exporter --> métricas del host en 127.0.0.1:9100
 └── contenedor Grafana     --> escucha 127.0.0.1:3000
 ```
 
-Los tres nodos ROS se ejecutan en un único contenedor persistente. Prometheus, Grafana y
-node_exporter se levantan por separado desde `monitoring/`.
+Los tres nodos ROS se ejecutan en un único contenedor persistente. Prometheus, Grafana,
+node_exporter y Alertmanager se levantan por separado desde `monitoring/`.
 
 ## 4. Qué se ha añadido y por qué
 
@@ -97,6 +98,29 @@ red, carga y tiempo encendido) y un job en Prometheus para recogerlas. Decisione
 Tras modificar `prometheus.yml` hay que reiniciar Prometheus (`docker compose restart prometheus`),
 porque `docker compose up -d` no recarga la configuración.
 
+### `monitoring/alertmanager.yml` y secreto de Discord
+
+Se añadió Alertmanager para enviar las alertas de Prometheus a un canal de Discord. Decisiones:
+
+- **Receptor nativo `discord_configs`**: Alertmanager v0.25 o superior sabe hablar directamente
+  con la API de webhooks de Discord; no hace falta un contenedor puente.
+- **`webhook_url_file`**: la URL del webhook se lee de
+  `monitoring/secrets/discord_webhook_url`, un fichero local ignorado por Git. Se monta en el
+  contenedor como solo lectura, de modo que el secreto no queda en el repositorio.
+- **`send_resolved: true`**: también se notifica cuando la alerta deja de estar activa.
+- **Agrupación**: `group_by: ['alertname', 'job']`, `group_wait: 10s`, `group_interval: 5m` y
+  `repeat_interval: 4h` para no inundar el canal.
+- **Regla de prueba `TestHighCpuUsage`** en `alert_rules.yml`: se dispara cuando el uso medio de
+  CPU del host supera el 80 % durante 30 s, usando `node_cpu_seconds_total`.
+- **Conexión desde Prometheus**: bloque `alerting` en `prometheus.yml` apuntando a
+  `127.0.0.1:9093`.
+- **`--cluster.listen-address=`**: desactiva el puerto de clustering (9094). Al ser una instancia
+  única no se necesita alta disponibilidad y se evita exponer ese puerto en la red local.
+
+El fichero `monitoring/secrets/discord_webhook_url.example` sirve de plantilla. Hay que copiarlo a
+`monitoring/secrets/discord_webhook_url` y pegar la URL real del webhook; mientras siga el valor
+`REPLACE_ME`, Alertmanager arranca pero Discord rechazará las notificaciones.
+
 ### `IA_USAGE.md`
 
 Registro de los prompts usados para generar esta configuración y la ampliación con node_exporter.
@@ -108,11 +132,14 @@ Registro de los prompts usados para generar esta configuración y la ampliación
 - Prometheus raspa `127.0.0.1:8000` cada 5 s (job `ros2_robot`).
 - Prometheus raspa `127.0.0.1:9100` cada 5 s (job `node_exporter`), con métricas de CPU,
   memoria, disco, red y carga del host.
+- Prometheus evalúa `alert_rules.yml` y envía las alertas a Alertmanager en `127.0.0.1:9093`.
+- Alertmanager agrupa y publica en Discord las alertas cuando pasan a Firing y cuando se resuelven.
 - Grafana se conecta a Prometheus en `http://127.0.0.1:9090`.
 
-Al compartir el loopback del host, el `robot_monitor` del contenedor ROS y node_exporter son
-visibles para Prometheus sin publicar puertos en otras interfaces. node_exporter monta `/proc`,
-`/sys` y `/` en solo lectura para exponer métricas reales de la máquina.
+Al compartir el loopback del host, el `robot_monitor` del contenedor ROS, node_exporter y
+Alertmanager son visibles para Prometheus sin publicar puertos en otras interfaces.
+node_exporter monta `/proc`, `/sys` y `/` en solo lectura para exponer métricas reales de la
+máquina; Alertmanager monta el fichero del webhook de Discord también en solo lectura.
 
 Algunas consultas útiles en Prometheus:
 
@@ -123,6 +150,7 @@ node_memory_MemAvailable_bytes
 100 - 100 * node_memory_MemAvailable_bytes / node_memory_MemTotal_bytes
 rate(node_cpu_seconds_total{mode!="idle"}[1m])
 node_filesystem_avail_bytes
+ALERTS{alertstate="firing"}
 ```
 
 ## 6. Uso resumido
@@ -134,7 +162,9 @@ node_filesystem_avail_bytes
 #         ros2 run ros2_observability robot_controller
 #         ros2 run ros2_observability robot_monitor
 
-cd monitoring && docker compose up -d   # Prometheus :9090, Grafana :3000 y node_exporter :9100
+# Antes de arrancar: copiar monitoring/secrets/discord_webhook_url.example
+# a monitoring/secrets/discord_webhook_url y pegar la URL real de Discord.
+cd monitoring && docker compose up -d   # Prometheus :9090, Grafana :3000, node_exporter :9100 y Alertmanager :9093
 docker compose restart prometheus       # solo tras cambiar prometheus.yml
 ./scripts/ros2.sh down
 ```
@@ -147,5 +177,7 @@ docker compose restart prometheus       # solo tras cambiar prometheus.yml
   publicarse en Internet.
 - node_exporter no incorpora autenticación; para leer el host necesita montajes de rutas del
   sistema en solo lectura y, en la práctica, ejecutarse como root dentro del contenedor.
+- Alertmanager tampoco tiene autenticación en su UI/API; debe permanecer en loopback. La URL del
+  webhook de Discord es un secreto y no se commitea: solo se versiona la plantilla.
 - Este entorno sirve para ejecutar y observar el sistema simulado; no es un mecanismo de seguridad
   funcional ni sustituye a un IDS.

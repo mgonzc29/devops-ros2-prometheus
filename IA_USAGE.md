@@ -1,7 +1,7 @@
 # Uso de IA
 
-Registro de los prompts empleados para generar el entorno reproducible en Docker de ROS 2 Jazzy
-y para añadir node_exporter.
+Registro de los prompts empleados para generar el entorno reproducible en Docker de ROS 2 Jazzy,
+añadir node_exporter y conectar Alertmanager con Discord.
 
 ## Prompt: entorno ROS 2 en Docker
 
@@ -33,4 +33,15 @@ no sé cómo hacer que Prometheus lea los recursos de la máquina. Usa node_expo
 con el stack existente para que se levante junto al resto con docker compose up -d, configura
 Prometheus para que lo recoja automáticamente y verifica que funciona consultando algunas
 métricas. Mantenlo accesible solo en local por seguridad y actualiza la documentación.
+```
+
+## Prompt: Alertmanager y webhook de Discord
+
+```text
+Conecta Alertmanager al stack de monitoring y envía las alertas a un webhook de Discord. Usa el
+receptor nativo de Discord, sin contenedores puente, y guarda la URL del webhook en un fichero
+secreto local fuera de Git que se monte en el contenedor. Conecta Prometheus con Alertmanager y
+añade una única regla de prueba que se dispare cuando el uso de CPU supere el 80 % durante 30 s.
+Verifica el flujo Prometheus → Alertmanager → Discord, deja una plantilla del secreto en el repo
+y actualiza la documentación.
 ```
