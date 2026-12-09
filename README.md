@@ -189,4 +189,4 @@ Detener nodos con Ctrl+C. Desde monitoring ejecutar `docker compose down` (conse
 - Tipos de métricas: https://prometheus.io/docs/concepts/metric_types/
 - Alertas: https://prometheus.io/docs/prometheus/latest/configuration/alerting_rules/
 - Cliente Python: https://prometheus.github.io/client_python/
-- Grafana: https://grafana.com/docs/grafana/latest/
+- Grafana: https://grafana.com/docs/grafana/latest/ 
