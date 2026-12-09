@@ -1,7 +1,8 @@
-# Configuración del entorno ROS 2 en Docker
+# Cambios realizados respecto al proyecto original
 
-Documento de contexto del proyecto y de las decisiones tomadas para ejecutar la parte ROS 2
-de la práctica sin depender de una instalación nativa.
+Documento que recoge los cambios y las decisiones tomadas respecto al proyecto original de la
+práctica: ejecutar la parte ROS 2 en Docker sin instalación nativa y añadir node_exporter para
+observar los recursos del sistema en Prometheus.
 
 ## 1. Contexto del proyecto
 
@@ -22,7 +23,8 @@ Se optó por ejecutar ROS 2 dentro de un contenedor por tres motivos:
   la práctica espera, sin tocar el sistema anfitrión.
 - **Reproducibilidad**: la misma imagen funciona en cualquier máquina con Docker.
 - **Separación de responsabilidades**: el entorno de ejecución de ROS queda aislado y el stack de
-  monitorización (Prometheus/Grafana) sigue ejecutándose con su propio `docker-compose.yml`.
+  monitorización (Prometheus/Grafana/node_exporter) sigue ejecutándose con su propio
+  `docker-compose.yml`.
 
 No se sustituye Docker por un script: el script es solo un atajo que invoca `docker compose` y
 prepara variables de entorno y el workspace.
@@ -35,12 +37,13 @@ Host Ubuntu 26.04
 │   ├── command_publisher  --> /cmd_vel
 │   ├── robot_controller   --> /robot/status
 │   └── robot_monitor      --> HTTP /metrics en 127.0.0.1:8000
-├── contenedor Prometheus  --> raspa 127.0.0.1:8000, escucha 127.0.0.1:9090
+├── contenedor Prometheus  --> raspa 127.0.0.1:8000 y 127.0.0.1:9100, escucha 127.0.0.1:9090
+├── contenedor node_exporter --> métricas del host en 127.0.0.1:9100
 └── contenedor Grafana     --> escucha 127.0.0.1:3000
 ```
 
-Los tres nodos ROS se ejecutan en un único contenedor persistente. Prometheus y Grafana se
-levantan por separado desde `monitoring/`.
+Los tres nodos ROS se ejecutan en un único contenedor persistente. Prometheus, Grafana y
+node_exporter se levantan por separado desde `monitoring/`.
 
 ## 4. Qué se ha añadido y por qué
 
@@ -76,19 +79,51 @@ Envoltorio mínimo sobre `docker compose` con cuatro acciones:
 Existe porque `UID` y `GID` no están exportados por defecto y para no repetir el `source` de ROS
 y el `colcon build` en cada sesión. No añade una capa de despliegue distinta.
 
+### `monitoring/docker-compose.yml` y `monitoring/prometheus.yml`: node_exporter
+
+Se añadió un servicio `node-exporter` para exponer las métricas del host (CPU, memoria, disco,
+red, carga y tiempo encendido) y un job en Prometheus para recogerlas. Decisiones:
+
+- **`network_mode: host` y `pid: host`**: node_exporter comparte la red y los procesos del host,
+  de modo que Prometheus (también en red host) lo alcanza en `127.0.0.1:9100`.
+- **Montajes de solo lectura** de `/proc`, `/sys` y `/` en `/host/proc`, `/host/sys` y `/rootfs`:
+  sin ellos se mediría el contenedor, no la máquina real.
+- **`--web.listen-address=127.0.0.1:9100`**: el endpoint de métricas no tiene autenticación, así
+  que se mantiene en loopback.
+- **`restart: unless-stopped`**: se recupera si falla o si se reinicia Docker.
+- **Job `node_exporter`** en `prometheus.yml` apuntando a `127.0.0.1:9100`: es lo que hace que
+  Prometheus raspe estas métricas cada 5 s.
+
+Tras modificar `prometheus.yml` hay que reiniciar Prometheus (`docker compose restart prometheus`),
+porque `docker compose up -d` no recarga la configuración.
+
 ### `IA_USAGE.md`
 
-Registro del prompt usado para generar esta configuración.
+Registro de los prompts usados para generar esta configuración y la ampliación con node_exporter.
 
 ## 5. Cómo encaja con la monitorización
 
-`monitoring/docker-compose.yml` (sin cambios) define Prometheus y Grafana en red host:
+`monitoring/docker-compose.yml` define Prometheus, Grafana y node_exporter en red host:
 
 - Prometheus raspa `127.0.0.1:8000` cada 5 s (job `ros2_robot`).
+- Prometheus raspa `127.0.0.1:9100` cada 5 s (job `node_exporter`), con métricas de CPU,
+  memoria, disco, red y carga del host.
 - Grafana se conecta a Prometheus en `http://127.0.0.1:9090`.
 
-Al compartir el loopback del host, el `robot_monitor` del contenedor ROS es visible para
-Prometheus sin publicar puertos ni tocar la configuración de scraping.
+Al compartir el loopback del host, el `robot_monitor` del contenedor ROS y node_exporter son
+visibles para Prometheus sin publicar puertos en otras interfaces. node_exporter monta `/proc`,
+`/sys` y `/` en solo lectura para exponer métricas reales de la máquina.
+
+Algunas consultas útiles en Prometheus:
+
+```promql
+up{job="node_exporter"}
+node_load1
+node_memory_MemAvailable_bytes
+100 - 100 * node_memory_MemAvailable_bytes / node_memory_MemTotal_bytes
+rate(node_cpu_seconds_total{mode!="idle"}[1m])
+node_filesystem_avail_bytes
+```
 
 ## 6. Uso resumido
 
@@ -99,7 +134,8 @@ Prometheus sin publicar puertos ni tocar la configuración de scraping.
 #         ros2 run ros2_observability robot_controller
 #         ros2 run ros2_observability robot_monitor
 
-cd monitoring && docker compose up -d   # Prometheus :9090 y Grafana :3000
+cd monitoring && docker compose up -d   # Prometheus :9090, Grafana :3000 y node_exporter :9100
+docker compose restart prometheus       # solo tras cambiar prometheus.yml
 ./scripts/ros2.sh down
 ```
 
@@ -109,5 +145,7 @@ cd monitoring && docker compose up -d   # Prometheus :9090 y Grafana :3000
   el dashboard, las alertas y la prueba de regresión son los **TODO 1–7** de la práctica.
 - La red host simplifica el laboratorio, pero los servicios deben permanecer en loopback y no
   publicarse en Internet.
+- node_exporter no incorpora autenticación; para leer el host necesita montajes de rutas del
+  sistema en solo lectura y, en la práctica, ejecutarse como root dentro del contenedor.
 - Este entorno sirve para ejecutar y observar el sistema simulado; no es un mecanismo de seguridad
   funcional ni sustituye a un IDS.

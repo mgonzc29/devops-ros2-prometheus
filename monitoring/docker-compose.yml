@@ -1,4 +1,19 @@
 services:
+  node-exporter:
+    image: quay.io/prometheus/node-exporter:v1.8.2
+    network_mode: host
+    pid: host
+    command:
+      - --path.procfs=/host/proc
+      - --path.sysfs=/host/sys
+      - --path.rootfs=/rootfs
+      - --web.listen-address=127.0.0.1:9100
+      - --collector.filesystem.mount-points-exclude=^/(sys|proc|dev|host|etc)($$|/)
+    volumes:
+      - /proc:/host/proc:ro
+      - /sys:/host/sys:ro
+      - /:/rootfs:ro
+    restart: unless-stopped
   prometheus:
     image: prom/prometheus:v3.0.1
     network_mode: host

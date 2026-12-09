@@ -1,8 +1,9 @@
 # Uso de IA
 
-Registro del prompt empleado para generar el entorno reproducible en Docker de ROS 2 Jazzy.
+Registro de los prompts empleados para generar el entorno reproducible en Docker de ROS 2 Jazzy
+y para añadir node_exporter.
 
-## Prompt
+## Prompt: entorno ROS 2 en Docker
 
 ```text
 Repo: practica_ros2_prometheus. Host Ubuntu 26.04 sin ROS 2; la práctica usa ROS 2 Jazzy (Ubuntu 24.04).
@@ -21,4 +22,15 @@ Restricciones: no tocar la lógica de los nodos ni monitoring/docker-compose.yml
 Aceptación: compila sin errores con build/install/log a nombre de mi usuario; con los 3 nodos corriendo `curl 127.0.0.1:8000/metrics` responde y el target ros2_robot pasa a UP; `down` limpia.
 
 Flujo: inspecciona README, setup.py y monitoring/docker-compose.yml, muéstrame un plan breve, luego implementa y dame comandos de uso/verificación.
+```
+
+## Prompt: node_exporter
+
+```text
+Quiero ver en Prometheus métricas de mi sistema (CPU, memoria, disco, red, carga y tiempo
+encendido). Ya tengo Prometheus y Grafana funcionando con Docker Compose en monitoring/, pero
+no sé cómo hacer que Prometheus lea los recursos de la máquina. Usa node_exporter, intégralo
+con el stack existente para que se levante junto al resto con docker compose up -d, configura
+Prometheus para que lo recoja automáticamente y verifica que funciona consultando algunas
+métricas. Mantenlo accesible solo en local por seguridad y actualiza la documentación.
 ```
