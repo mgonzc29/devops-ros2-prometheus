@@ -1,0 +1,15 @@
+services:
+  ros2dev:
+    build:
+      context: ./docker/ros2
+      dockerfile: Dockerfile
+    image: ros2-obs:jazzy
+    network_mode: host
+    user: "${UID:-1000}:${GID:-1000}"
+    environment:
+      ROS_DOMAIN_ID: "${ROS_DOMAIN_ID:-42}"
+      HOME: /tmp
+    working_dir: /workspace
+    volumes:
+      - ./:/workspace
+    command: sleep infinity
