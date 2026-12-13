@@ -63,6 +63,10 @@ al menos un minuto antes de interpretar.
 
 Se diseñó el dashboard pedido haciendo uso de la interfaz gráfica de Grafana y se sube el json de exportación generado, que se almacena en `monitoring/dashboard.json`.
 
+## Tarea D — Alertas (TODO 5) — Completada
 
+Se completó `monitoring/alert_rules.yml` con las cinco alertas de la práctica en el
+grupo `ros2_runtime`. La regla de CPU de `node_exporter` (`TestHighCpuUsage`) se
+mantuvo separada en el grupo `host`, de modo que se evalúa de forma independiente.
 
 

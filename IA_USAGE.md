@@ -66,3 +66,15 @@ Aquí se hizo uso del chatbot de Gemini con el modelo Hydrogen. No se hizo uso d
 ## Task C: Generación de dashboard
 
 Aquí se hizo uso del chatbot de Gemini con el modelo Hydrogen. No se hizo uso de ningún promt concreto, se fue realizando consultas a medida que surgían durante el uso de la interfaz gráfica.
+
+## Task D: Reglas de alerta (TODO 5)
+
+Se hizo uso del siguiente promt para completar las reglas de alerta.
+
+```text
+Completa monitoring/alert_rules.yml con las cinco alertas de la Tarea D
+(exportador caído, comandos inválidos, pérdida de comunicación, batería baja y
+frecuencia alta), con su persistencia y severidad. Deja la regla de CPU de
+node_exporter en un grupo separado, añade anotaciones descriptivas y valida el
+fichero con promtool.
+```

@@ -1,6 +1,52 @@
-# TODO 5: implementar las cinco reglas descritas en el README.
+# Reglas de alerta de la práctica (Tarea D) y regla de host separada.
 groups:
-  - name: test
+  - name: ros2_runtime
+    rules:
+      - alert: ROS2ExporterDown
+        expr: up{job="ros2_robot"} == 0
+        for: 15s
+        labels:
+          severity: critical
+        annotations:
+          summary: 'Exportador ROS 2 no disponible'
+          description: 'Prometheus no puede raspar 127.0.0.1:8000 (up = 0) desde hace más de 15 s. Revisa que robot_monitor esté en ejecución.'
+
+      - alert: InvalidRobotCommands
+        expr: increase(ros2_invalid_commands_total[1m]) > 0
+        labels:
+          severity: warning
+        annotations:
+          summary: 'Comandos de robot inválidos'
+          description: 'Comandos inválidos en el último minuto: {{ printf "%.0f" $value }}. Se rechazan valores no finitos o fuera de ±1 m/s / ±2 rad/s.'
+
+      - alert: RobotCommunicationLost
+        expr: time() - ros2_last_message_timestamp_seconds > 5
+        for: 10s
+        labels:
+          severity: critical
+        annotations:
+          summary: 'Sin comandos del robot'
+          description: 'No se reciben comandos en /cmd_vel desde hace {{ printf "%.1f" $value }} s (umbral 5 s).'
+
+      - alert: RobotBatteryLow
+        expr: ros2_robot_battery_percent < 20
+        for: 10s
+        labels:
+          severity: warning
+        annotations:
+          summary: 'Batería del robot baja'
+          description: 'Batería simulada al {{ printf "%.1f" $value }} % (por debajo del 20 %).'
+
+      - alert: HighCommandFrequency
+        expr: rate(ros2_messages_total{topic="/cmd_vel"}[1m]) > 30
+        for: 10s
+        labels:
+          severity: warning
+        annotations:
+          summary: 'Frecuencia de comandos anómala'
+          description: 'Frecuencia media de /cmd_vel de {{ printf "%.1f" $value }} Hz (supera 30 Hz).'
+
+  - name: host
     rules:
       - alert: TestHighCpuUsage
         expr: 100 * (1 - avg by (instance) (rate(node_cpu_seconds_total{mode="idle"}[1m]))) > 80
@@ -8,5 +54,5 @@ groups:
         labels:
           severity: warning
         annotations:
-          summary: "CPU alta en {{ $labels.instance }}"
-          description: "Uso de CPU por encima del 80 % durante más de 30 s (actual: {{ printf \"%.1f\" $value }} %)."
+          summary: 'CPU alta en {{ $labels.instance }}'
+          description: 'Uso de CPU por encima del 80 % durante más de 30 s (actual: {{ printf "%.1f" $value }} %).'
