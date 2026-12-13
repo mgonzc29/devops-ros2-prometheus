@@ -1,7 +1,8 @@
 # Uso de IA
 
 Registro de los prompts empleados para generar el entorno reproducible en Docker de ROS 2 Jazzy,
-añadir node_exporter y conectar Alertmanager con Discord.
+añadir node_exporter y conectar Alertmanager con Discord. Se añaden también declaraciones de uso y promts para las task de la práctica.
+En caso de no especificarse se ha hecho uso del modelo Big Pickle, gratuito y abierto en Open Code.
 
 ## Prompt: entorno ROS 2 en Docker
 
@@ -46,7 +47,9 @@ Verifica el flujo Prometheus → Alertmanager → Discord, deja una plantilla de
 y actualiza la documentación.
 ```
 
-## Prompt: instrumentación de robot_monitor (TODO 1–4)
+## Task A: instrumentación de robot_monitor (TODO 1–4)
+
+Se hizo uso del siguiente promt para la instrumentación.
 
 ```text
 Completa robot_monitor.py para exponer en Prometheus las métricas de la Tarea A
@@ -54,3 +57,10 @@ Completa robot_monitor.py para exponer en Prometheus las métricas de la Tarea A
 errores). Reutiliza los límites del controlador, valida JSON y valores no
 finitos, gestiona reinicios del controlador y evita alertas falsas al inicio.
 ```
+
+## Task B: Rellenado de la tabla de consultas
+
+Aquí se hizo uso del chatbot de Gemini con el modelo Hydrogen. no se hizo uso de ningún promt concreto, se fueron pasando las consultas que se deseaba hacer y preguntando sobre ellas.
+
+
+## Task C: instrumentación de robot_monitor (TODO 1–4)

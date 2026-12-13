@@ -51,3 +51,10 @@ métricas de la Tarea A, reutilizando los límites del controlador
   numérica y errores no válidos se registran y se ignoran sin lanzar excepciones.
 - **Cardinalidad limitada.** Solo `ros2_messages_total` lleva etiqueta `topic`,
   con dos valores fijos.
+
+## Tarea B — PromQL (TODO B) — Completada
+
+Se completó `docs/consultas.md` con las diez consultas de la práctica y se
+verificó cada una contra Prometheus con los nodos y el
+stack de monitorización en marcha. Las ventanas temporales se dejaron estabilizar
+al menos un minuto antes de interpretar.
