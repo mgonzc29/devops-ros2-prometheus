@@ -60,7 +60,9 @@ finitos, gestiona reinicios del controlador y evita alertas falsas al inicio.
 
 ## Task B: Rellenado de la tabla de consultas
 
-Aquí se hizo uso del chatbot de Gemini con el modelo Hydrogen. no se hizo uso de ningún promt concreto, se fueron pasando las consultas que se deseaba hacer y preguntando sobre ellas.
+Aquí se hizo uso del chatbot de Gemini con el modelo Hydrogen. No se hizo uso de ningún promt concreto, se fueron pasando las consultas que se deseaba hacer y preguntando sobre ellas.
 
 
-## Task C: instrumentación de robot_monitor (TODO 1–4)
+## Task C: Generación de dashboard
+
+Aquí se hizo uso del chatbot de Gemini con el modelo Hydrogen. No se hizo uso de ningún promt concreto, se fue realizando consultas a medida que surgían durante el uso de la interfaz gráfica.
