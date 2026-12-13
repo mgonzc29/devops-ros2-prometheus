@@ -108,6 +108,8 @@ Se añadió Alertmanager para enviar las alertas de Prometheus a un canal de Dis
   `monitoring/secrets/discord_webhook_url`, un fichero local ignorado por Git. Se monta en el
   contenedor como solo lectura, de modo que el secreto no queda en el repositorio.
 - **`send_resolved: true`**: también se notifica cuando la alerta deja de estar activa.
+- **Plantilla simple de Discord**: `title` y `message` personalizados muestran estado, resumen,
+  descripción, severidad e instancia, en lugar del volcado de labels del formato por defecto.
 - **Agrupación**: `group_by: ['alertname', 'job']`, `group_wait: 10s`, `group_interval: 5m` y
   `repeat_interval: 4h` para no inundar el canal.
 - **Regla de prueba `TestHighCpuUsage`** en `alert_rules.yml`: se dispara cuando el uso medio de
