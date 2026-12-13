@@ -45,3 +45,12 @@ añade una única regla de prueba que se dispare cuando el uso de CPU supere el 
 Verifica el flujo Prometheus → Alertmanager → Discord, deja una plantilla del secreto en el repo
 y actualiza la documentación.
 ```
+
+## Prompt: instrumentación de robot_monitor (TODO 1–4)
+
+```text
+Completa robot_monitor.py para exponer en Prometheus las métricas de la Tarea A
+(velocidades, comandos inválidos, timestamp, duración del callback, batería y
+errores). Reutiliza los límites del controlador, valida JSON y valores no
+finitos, gestiona reinicios del controlador y evita alertas falsas al inicio.
+```
