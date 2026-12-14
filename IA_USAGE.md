@@ -2,7 +2,7 @@
 
 Registro de los prompts empleados para generar el entorno reproducible en Docker de ROS 2 Jazzy,
 añadir node_exporter y conectar Alertmanager con Discord. Se añaden también declaraciones de uso y promts para las task de la práctica.
-En caso de no especificarse se ha hecho uso del modelo Big Pickle, gratuito y abierto en Open Code.
+En caso de no especificarse se ha hecho uso del modelo DeepSeek V4.1, gratuito y abierto en Open Code. Algunos de los promts añadidos a este archivo han sido generados por el propio modelo para agrupar varias peticiones realizadas al planear la tarea.
 
 ## Prompt: entorno ROS 2 en Docker
 
@@ -77,4 +77,16 @@ Completa monitoring/alert_rules.yml con las cinco alertas de la Tarea D
 frecuencia alta), con su persistencia y severidad. Deja la regla de CPU de
 node_exporter en un grupo separado, añade anotaciones descriptivas y valida el
 fichero con promtool.
+```
+
+## Task F: Prueba de regresión y CI (TODO 6–7)
+
+Se hizo uso del siguiente promt para cerrar el ciclo Shift Right–Shift Left.
+
+```text
+Crea una prueba de regresión con pytest para el controlador que verifique que
+rechaza comandos inválidos (fuera de ±1 m/s / ±2 rad/s o no finitos). No modifiques
+el código de producción. Añade tests_require a setup.py, documenta cómo ejecutarla
+y crea un workflow de GitHub Actions que compile, ejecute los tests y valide las
+reglas de Prometheus con promtool.
 ```

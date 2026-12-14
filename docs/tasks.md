@@ -76,4 +76,13 @@ Tras ejecutarlas se comprobó que las alertas aparecían correctamente en Promet
 pasando por los estados Inactive, Pending y Firing según correspondía, y que las
 notificaciones llegaban al webhook de Discord a través de Alertmanager.
 
+## Tarea F — Shift Right → Shift Left — Completada
+
+Se convirtió la anomalía de comandos inválidos (E2) en una prueba de regresión:
+`test/test_robot_controller.py` instancia `RobotController` y comprueba que un
+comando válido no incrementa `errors` mientras que los fuera de rango o no
+finitos sí lo hacen. Solo se añadió `tests_require=['pytest']` a `setup.py`, sin
+tocar el código de producción. `colcon test` supera las seis pruebas sin fallos y
+`.github/workflows/ci.yml` reproduce build, tests y `promtool` en `ros:jazzy`.
+
 
