@@ -69,4 +69,11 @@ Se completó `monitoring/alert_rules.yml` con las cinco alertas de la práctica 
 grupo `ros2_runtime`. La regla de CPU de `node_exporter` (`TestHighCpuUsage`) se
 mantuvo separada en el grupo `host`, de modo que se evalúa de forma independiente.
 
+## Tarea E — Experimentos controlados — Completada
+
+Se realizaron las pruebas descritas en el README (E1–E6) sobre el sistema simulado.
+Tras ejecutarlas se comprobó que las alertas aparecían correctamente en Prometheus,
+pasando por los estados Inactive, Pending y Firing según correspondía, y que las
+notificaciones llegaban al webhook de Discord a través de Alertmanager.
+
 
